@@ -31,7 +31,6 @@
 - PWAの事前保存を約17MiBから約1MiBの基本部分へ縮小。使った画像を随時保存し、以前の画像キャッシュを引き継ぐ。
 - 全解放設定とゲーム進行の保存キーは維持。BGM・効果音は未対応。
 
-スマホ表示の確認用：`tests/responsive-preview.html`（844×390のiframe）。
 
 ## Ver.1.1.8
 
@@ -106,7 +105,6 @@ Compact gacha panels fit above navigation. Formation details explain roles, reac
 - 移動・攻撃アニメーションに隣のコマの断片が混ざる問題を修正。
 - 味方16人・敵10体、計208コマを確認。既存画像は変更せず、レビュー済みの除外領域とコマ別の透過描画で対応。
 - 槍先・刀の先・はみ出した足など必要な部分と、足元・サイズ・向きは維持。武器の切り出し間の細い隙間も元画像から補完。
-- `tests/sprite-frames-v183.html` で全キャラの修正前後と8コマを確認可能。
 - 画像監査: `python scripts/audit-sprite-frames-v183.py`。125件のテスト通過（実画像による描画テストは `@napi-rs/canvas` がある場合に実行）。
 
 ## Ver.1.1.68
@@ -115,4 +113,4 @@ Compact gacha panels fit above navigation. Formation details explain roles, reac
 - 初期音量BGM25%／効果音65%。音源の音量差を補正し、攻撃音は160ms間隔・同時2音まで。必殺・クイズ音などではBGMを一時的に下げる。
 - 勝敗ではBGMを止めて結果音を1回だけ再生。画面非表示・縦向き案内・戦闘の一時停止では停止し、戻ると再開。倍速でも音の速さや高さは維持。
 - 前項の全キャラのコマ混入修正も同時に含む。
-- 詳細は `docs/AUDIO-v184.md`。動作確認ページは `tests/audio-v184.html`。
+- 詳細は `docs/AUDIO-v184.md`。
