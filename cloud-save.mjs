@@ -50,30 +50,6 @@ import {exportProgress, validateProgress, restoreProgress} from './game-state-v1
     output.textContent = meta?.base ? meta.code.toUpperCase().match(/.{4}/g).join('-') : '';
   }
 
-  // Only offer recovery on the title screen, never over a question or a reward.
-  const title = document.getElementById('title-screen');
-  const noticeKey = metaKey + '-notice-seen';
-  const returningPlayer = Boolean(localStorage.getItem(saveKey) || localStorage.getItem('sengoku-yokai-team-v1'));
-  function offerRecovery(saved, meta) {
-    if (!meta?.base || localStorage.getItem(noticeKey) || document.hidden || title.hidden) return;
-    if (!meta.returningPlayer && !(saved.wins || saved.owned.length > 2 || saved.coins !== 100 || saved.quiz?.answers?.length)) return;
-    if (dialog.open) {
-      localStorage.setItem(noticeKey, '1');
-      return;
-    }
-    const notice = document.createElement('dialog');
-    notice.setAttribute('aria-label', 'ふくげんコードのおしらせ');
-    notice.style.cssText = 'max-width:min(85vw,24rem);padding:1rem;border-radius:12px;color:#403322;background:#fffcf3';
-    notice.innerHTML = '<p>つづきから遊べるように、ふくげんコードをスクショしておこう。</p><button type="button">コードを見る</button> <button type="button">あとで</button>';
-    const [view, later] = notice.querySelectorAll('button');
-    notice.addEventListener('close', () => notice.remove(), {once:true});
-    view.onclick = () => { notice.close(); document.getElementById('openCloudSave').click(); };
-    later.onclick = () => notice.close();
-    document.body.append(notice);
-    notice.showModal();
-    localStorage.setItem(noticeKey, '1');
-  }
-
   function schedule(delay = 1000) {
     clearTimeout(timer);
     timer = setTimeout(sync, delay);
@@ -86,7 +62,7 @@ import {exportProgress, validateProgress, restoreProgress} from './game-state-v1
       await lock(metaKey, async () => {
         let meta = metadata();
         if (!meta) {
-          meta = {code: hex(crypto.getRandomValues(new Uint8Array(16))), base: null, returningPlayer: Boolean(returningPlayer)};
+          meta = {code: hex(crypto.getRandomValues(new Uint8Array(16))), base: null};
           persist(meta);
         }
         showCode(meta);
@@ -109,7 +85,6 @@ import {exportProgress, validateProgress, restoreProgress} from './game-state-v1
         }
         showCode(metadata());
         status.textContent = 'この端末の進みぐあいを保存しました。';
-        offerRecovery(JSON.parse(raw), metadata());
         retry = 5000;
       });
     } catch (error) {
@@ -150,7 +125,6 @@ import {exportProgress, validateProgress, restoreProgress} from './game-state-v1
             else localStorage.setItem(metaKey, previousMeta);
             throw error;
           }
-          try { localStorage.setItem(noticeKey, '1'); } catch {}
           location.reload();
         });
       });
@@ -160,7 +134,6 @@ import {exportProgress, validateProgress, restoreProgress} from './game-state-v1
 
   document.getElementById('openCloudSave').onclick = () => {
     dialog.showModal();
-    if (metadata()?.base) localStorage.setItem(noticeKey, '1');
     showCode(metadata());
     schedule(0);
   };
@@ -169,7 +142,6 @@ import {exportProgress, validateProgress, restoreProgress} from './game-state-v1
   document.addEventListener('kairi-save', () => schedule());
   window.addEventListener('online', () => schedule(0));
   window.addEventListener('storage', event => { if (event.key === saveKey) schedule(); });
-  new MutationObserver(() => { if (!title.hidden) schedule(0); }).observe(title, {attributes:true, attributeFilter:['hidden']});
   document.addEventListener('visibilitychange', () => { if (document.hidden) sync(); else schedule(0); });
   schedule(0);
 })();
