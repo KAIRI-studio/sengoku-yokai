@@ -1,5 +1,5 @@
 /* A recovery code is a bearer secret. Only its hash is used as a document ID. */
-import {exportProgress, validateProgress, restoreProgress} from './game-state-v187.mjs?v=balance1';
+import {exportProgress, validateProgress, restoreProgress, storageOK} from './game-state-v187.mjs?v=save341';
 (() => {
   const game = 'sengoku-yokai';
   const saveKey = 'sengoku-yokai-progress-v070';
@@ -56,6 +56,10 @@ import {exportProgress, validateProgress, restoreProgress} from './game-state-v1
   }
 
   async function sync() {
+    if (!storageOK) {
+      status.textContent = 'この端末の記録を確認できないため、自動保存を止めています。';
+      return;
+    }
     if (busy) { schedule(); return; }
     busy = true;
     try {
@@ -134,7 +138,7 @@ import {exportProgress, validateProgress, restoreProgress} from './game-state-v1
 
   document.getElementById('openCloudSave').onclick = () => {
     dialog.showModal();
-    showCode(metadata());
+    try { showCode(metadata()); } catch { output.textContent = ''; }
     schedule(0);
   };
   dialog.querySelector('[data-close]').onclick = () => dialog.close();

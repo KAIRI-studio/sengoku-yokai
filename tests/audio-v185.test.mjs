@@ -25,4 +25,17 @@ test('playback session is selected when supported and safely ignored elsewhere',
 test('a resume that stays suspended must not report audio as started',async()=>{const ctx=new Context();ctx.resume=()=>Promise.resolve();const {audio}=setup({contextFactory:()=>ctx});assert.equal(await audio.unlock(),false);assert.equal(audio.unlocked,false);ctx.resume=()=>{ctx.state='running';return Promise.resolve()};assert.equal(await audio.unlock(),true)});
 test('touch unlock primes an audio buffer synchronously before resume completes',async()=>{const ctx=new Context();let resumed;ctx.resume=()=>new Promise(r=>{resumed=()=>{ctx.state='running';r()}});ctx.createBuffer=()=>({duration:1/44100});const{audio}=setup({contextFactory:()=>ctx});const pending=audio.unlock();assert.equal(ctx.sources.length,1);assert.equal(ctx.sources[0].started,true);resumed();assert.equal(await pending,true);await audio.syncMusic();ctx.resume=()=>Promise.resolve();await audio.unlock();assert.equal(ctx.sources.filter(s=>!s.loop).length,1)});
 
-test('b
+test('battle restart replaces music and clears the paused state',async()=>{
+ const {audio}=setup();
+ await audio.unlock();
+ audio.beginBattle();
+ await audio.syncMusic();
+ const first=audio.music.source;
+ audio.setPaused(true);
+ audio.beginBattle();
+ await audio.syncMusic();
+ assert.equal(audio.paused,false);
+ assert.equal(audio.music.name,'battle');
+ assert.notEqual(audio.music.source,first);
+ assert.equal(audio.music.offset,0);
+});

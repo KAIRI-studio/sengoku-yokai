@@ -8,12 +8,12 @@ import{readAutoDeploy,writeAutoDeploy,runAutoDeploy}from'./auto-deploy-v119.mjs'
 import{readAutoPreference,writeAutoPreference,fireAutoSpecial}from'./auto-special-v118.mjs';
 import{statusFor}from'./card-status-v118.mjs';
 import{statusArt}from'./status-art-v118.mjs';
-import './shell-layout-v115.mjs?v=viewport-fit2';
+import './shell-layout-v115.mjs?v=viewport-stable1';
 import{battleAssetPlan,imageLoader,loadBattleAssets}from'./battle-assets-v182.mjs';
 import{createBattleGuide}from'./battle-guide-v118.mjs';
 import{portrait}from'./portrait-v106.mjs';
 import{getStage}from'./expansion-v182.mjs';
-import{getLoadout,creditWin,stageUnlocked,getStageRecord}from'./game-state-v187.mjs?v=balance1';
+import{getLoadout,creditWin,stageUnlocked,getStageRecord}from'./game-state-v187.mjs?v=save341';
 import{Battle,allies,enemies,WORLD_WIDTH,HOME_X,ENEMY_X}from'./lane-engine-v182.mjs';
 
 // Use geometric icons rather than font glyphs so circular controls share an exact centre.
@@ -131,7 +131,10 @@ canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return
 function endDrag(e){if(drag?.id===e.pointerId)drag=null}
 canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 canvas.addEventListener('wheel',e=>{if(mode!=='battle')return;e.preventDefault();moveCamera(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/game.getBoundingClientRect().width*W)},{passive:false});
-function start(){gameAudio.beginBattle();spotlight.hidden=true;spotlightUntil=0;stopVictoryFX();stopRewardCount();stopResultFX();fortress.reset();victoryAge=-1;$('#result-reward')?.remove();clearSummary='';buildCards();camera=0;manualCameraUntil=0;drag=null;battle=new Battle(selectedStage);$('#backdrop').dataset.stage=String(battle.stage.id);$('#backdrop').style.backgroundImage=`url("${battleBackground(battle.stage.id)}")`;$('.stage').innerHTML=`<span class=stage-label>その ${battle.stage.id}</span>`;effects.length=0;ghosts.length=0;mode='battle';paused=false;acc=0;last=0;resultTimer=0;$('#welcome').hidden=true;$('#motion-tools').hidden=true;$('#menu').hidden=true;$('#result').hidden=true;game.classList.remove('paused');hideCut();ui();draw();guide.open()}
+function start(event){gameAudio.beginBattle();spotlight.hidden=true;spotlightUntil=0;stopVictoryFX();stopRewardCount();stopResultFX();fortress.reset();victoryAge=-1;$('#result-reward')?.remove();clearSummary='';buildCards();camera=0;manualCameraUntil=0;drag=null;battle=new Battle(selectedStage);$('#backdrop').dataset.stage=String(battle.stage.id);$('#backdrop').style.backgroundImage=`url("${battleBackground(battle.stage.id)}")`;$('.stage').innerHTML=`<span class=stage-label>その ${battle.stage.id}</span>`;effects.length=0;ghosts.length=0;mode='battle';paused=false;acc=0;last=0;resultTimer=0;$('#welcome').hidden=true;$('#motion-tools').hidden=true;$('#menu').hidden=true;$('#result').hidden=true;game.classList.remove('paused');hideCut();ui();draw();guide.open();
+ const retry=['restart','retry'].includes(event?.currentTarget?.id);
+ window.castorAnalytics?.event('game_start',{game_mode:retry?'retry':'battle'});
+}
 
 function motion(){mode='motion';paused=false;motionTime=0;acc=0;last=0;effects.length=0;ghosts.length=0;$('#welcome').hidden=true;$('#menu').hidden=true;$('#result').hidden=true;$('#motion-tools').hidden=false;hideCut();game.classList.remove('paused');$('#motion-pause').textContent='とめる Ⅱ';ui();draw()}
 function welcome(){mode='welcome';paused=false;$('#welcome').hidden=false;$('#motion-tools').hidden=true;$('#menu').hidden=true;$('#result').hidden=true;hideCut();effects.length=0;ui();draw()}
